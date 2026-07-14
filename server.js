@@ -3,7 +3,6 @@ const WebSocket = require('ws');
 const PORT = process.env.PORT || 8080;
 const wss = new WebSocket.Server({ port: PORT });
 
-// rooms: Map<roomId, Set<WebSocket>>
 const rooms = new Map();
 
 wss.on('connection', (ws) => {
@@ -14,7 +13,6 @@ wss.on('connection', (ws) => {
         let msg;
         try { msg = JSON.parse(raw); } catch { return; }
 
-        // JOIN: { type:"join", room:"servername", id:28 }
         if (msg.type === 'join') {
             const roomId = String(msg.room || 'default').substring(0, 64);
             const playerId = parseInt(msg.id) || 0;
@@ -30,16 +28,13 @@ wss.on('connection', (ws) => {
             return;
         }
 
-        // ANIM: { type:"anim", ifp:"pose", anim:"1" }
-        // GANTI bagian handler "anim" di server.js
         if (msg.type === 'anim') {
             if (!ws.roomId || !rooms.has(ws.roomId)) return;
 
-            // Forward packet ASLI, tambah id pengirim
             const packet = JSON.stringify({
                 type: 'anim',
                 id:   ws.playerId,
-                name: String(msg.name || '').substring(0, 63),  // ← tambah ini
+                name: String(msg.name || '').substring(0, 63),
                 ifp:  String(msg.ifp  || '').substring(0, 63),
                 anim: String(msg.anim || '').substring(0, 63)
             });
